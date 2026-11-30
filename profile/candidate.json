@@ -1,0 +1,19 @@
+{
+  "education": [
+    {"degree": "Analista de Sistemas", "year": 3, "status": "Último año", "average": 9.7}
+  ],
+  "english": {"level": "B2", "certification": "Cambridge First Certificate"},
+  "skills": {
+    "functional_analysis": ["Requirements gathering", "Functional analysis", "Documentation", "Process analysis"],
+    "programming": ["PHP", "Laravel", "Java", "Kotlin", "Object Oriented Programming"],
+    "frontend": ["HTML", "CSS", "Sass", "Blade"],
+    "databases": ["MySQL", "SQL", "NoSQL"],
+    "networking": ["TCP/IP", "OSI Model", "Routers", "Network protocols", "Telecommunications", "IP addressing"]
+  },
+  "target_roles": ["Functional Analyst Junior", "Business Analyst Junior", "QA Analyst Junior", "QA Tester Junior", "Backend Developer Junior", "PHP Laravel Developer Junior", "IT Analyst Junior", "Application Support Junior", "Software Developer Trainee", "IT Internship"],
+  "locations": ["Argentina", "Buenos Aires", "Remote"],
+  "preferences": {"remote": true, "hybrid": true, "trainee": true, "junior": true, "internship": true, "part_time": true},
+  "experience": [],
+  "projects": [],
+  "contact": {}
+}
