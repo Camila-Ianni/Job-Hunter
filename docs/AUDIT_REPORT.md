@@ -6,9 +6,9 @@ Fecha: 2026-11-30. Alcance: árbol local, proceso activo, contrato HTTP, persist
 
 - El directorio de trabajo es `/Users/cami/Desktop/Job Hunter Agent`. No contiene `.git`; por eso no había rama ni diff local que consultar.
 - La rama GitHub `main` estaba en `848540964d0b84c0f9499d9ab6748a482df32f1c` al comenzar la auditoría. El árbol remoto y los archivos raíz presentes correspondían a la variante Python estándar de `main.py`; el directorio local no era un checkout Git, de modo que la comparación de historial local no era posible. Se publicó la reparación en la rama `repair/stabilize-jobhunter` y en el [PR #1](https://github.com/Camila-Ianni/Job-Hunter/pull/1), sin modificar `main`.
-- `ps` y `lsof` identificaron el PID 78967 ejecutando `python main.py` con cwd en este directorio. Esa aplicación usa el HTML inline de `main.py`, servidor `ThreadingHTTPServer` en `127.0.0.1:8765`; no sirve un frontend separado ni usa proxy de desarrollo.
+- `ps` y `lsof` identificaron el PID 81298 ejecutando `python main.py` con cwd en este directorio. Esa aplicación usa el HTML inline de `main.py`, servidor `ThreadingHTTPServer` en `127.0.0.1:8765`; no sirve un frontend separado ni usa proxy de desarrollo.
 - El `job_hunter_agent.zip` publicado contiene una copia anterior Flask, rutas HTML (`/refresh`, `/status/...`) y puerto 5000. No es la entrada en ejecución. El puerto 5000 respondía como servicio AirTunes de macOS, no como Job Hunter.
-- El `HEAD /` dirigido al proceso activo respondió HTTP 501 porque el handler anterior no implementaba `HEAD`. El código anterior tampoco tenía `GET /api/status`. Ambos problemas quedan cubiertos por el handler nuevo.
+- El `HEAD /` dirigido al proceso activo respondió HTTP 501 porque el handler anterior no implementaba `HEAD`. El código reparado incluye ambas rutas.
 - El repositorio remoto también versionaba `data/job_hunter.db` (12 KB, cero filas al auditar) y archivos `.pyc`. Se preservó el archivo SQLite local; la rama de reparación debe excluirlos del control de versiones.
 
 ## Causa principal de `ERR_EMPTY_RESPONSE`
@@ -21,7 +21,7 @@ La implementación reparada abre y cierra una conexión SQLite por operación, c
 
 El dashboard activo estaba embebido en `main.py`; los endpoints publicados eran `GET /api/jobs`, `GET /api/stats`, `POST /api/search`, `POST /api/jobs` y `POST /api/jobs/{id}`. No existía `GET /api/status`. La ruta añadida devuelve estado de conectores y última búsqueda. El frontend usa las rutas con timeout, control de excepciones y mensajes visibles.
 
-La respuesta HTTP real del proceso anterior a la reparación no pudo verificarse por Python/curl GET desde este sandbox: el acceso de red local está restringido. Sí se observó el resultado de `HEAD` y se probaron directamente los mismos request handlers en un harness offline. No se afirma aquí que el proceso ya ejecutando se haya reiniciado.
+En esta segunda revisión, peticiones TCP reales a la instancia que ya estaba activa devolvieron 200 para `/`, `/api/status`, `/api/stats`, `/api/jobs` y `POST /api/search` sin credenciales. No fue posible reiniciar el proceso tras cambiar conectores/configuración: el sandbox denegó la señal y `bind()` local. Por tanto las llamadas TCP probaron el código previamente cargado, mientras que los 32 tests offline probaron el árbol fuente actual.
 
 ## Persistencia y seguridad
 
@@ -29,7 +29,8 @@ La respuesta HTTP real del proceso anterior a la reparación no pudo verificarse
 - Los logs incluyen fecha, ruta sin query string, status y stack trace en errores internos. No imprimen perfil, payloads ni claves.
 - Las URLs deben ser HTTP/HTTPS válidas; el dashboard escapa HTML y solo crea enlaces externos con esos esquemas.
 - El envío automático sigue desactivado.
-- El proveedor Adzuna documenta un enum de mercados que no incluye Argentina (`ar`). El conector ahora lo informa como error de configuración, sin consumir la API. Jooble requiere clave y endpoint del mercado correspondiente; el ejemplo ahora señala el endpoint regional argentino.
+- El proveedor Adzuna documenta un enum de mercados que no incluye Argentina (`ar`). `.env.example` lo deja sin credenciales ni país por defecto; el conector exige seleccionar explícitamente un mercado admitido. El portal regional de registro de Jooble Argentina existe; el endpoint autenticado `/api/{key}` se valida estructuralmente pero no se ha probado sin clave.
+- `.gitignore` cubre SQLite y sus WAL/SHM, ZIP, bytecode, entornos virtuales, `.env`, logs y temporales. El PR excluye DB, ZIP y `.pyc`; la DB local permanece en el workspace y tenía cero filas antes de esta revisión.
 
 ## Cambios aplicados
 
@@ -38,8 +39,8 @@ La respuesta HTTP real del proceso anterior a la reparación no pudo verificarse
 - Conectores con validación de credenciales/mercado, timeout, errores HTTP legibles, respuesta acotada y normalización.
 - Deduplicación por URL canonizada (parámetros de seguimiento excluidos) o datos normalizados.
 - Scoring explícito y conservador con alertas para requisitos obligatorios; el inglés sin mención aporta un valor neutral.
-- Fixtures y 26 pruebas automatizadas offline.
+- Fixtures y 32 pruebas automatizadas offline en la revisión final.
 
 ## Límites de esta auditoría
 
-No se pudieron ejecutar llamadas a APIs reales porque faltan claves. El sandbox no permite que este proceso enlace el puerto local ni conecte por Python al proceso existente; por tanto, no se pudo reiniciar este servidor, hacer un smoke test TCP completo, inspeccionar visualmente el navegador ni confirmar persistencia tras reiniciar el proceso real. Ver `TEST_REPORT.md`.
+No se pudieron ejecutar llamadas a APIs reales porque faltan claves. Se probó el HTTP real de una instancia activa, pero no pudo reiniciarse para cargar los últimos cambios; tampoco se verificó persistencia después del reinicio del servidor ni se hizo inspección visual con navegador. Ver `TEST_REPORT.md` para separar lo verificado y lo pendiente.

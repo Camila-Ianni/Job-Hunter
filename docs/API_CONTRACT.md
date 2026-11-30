@@ -18,6 +18,6 @@ Los cuerpos POST están limitados a 1 MB. Título: hasta 300 caracteres; empresa
 
 ## Fuente y error parcial
 
-Cada conector tiene timeout de 8 segundos. Los mensajes no incluyen credenciales. Adzuna usa `GET /v1/api/jobs/{country}/search/1`; su esquema oficial no contiene `ar`. Jooble usa `POST https://{dominio-regional}/api/{api_key}` con `{keywords,location,page}`; configurá una clave para el mismo dominio regional.
+Cada conector tiene timeout de 8 segundos. Los mensajes no incluyen credenciales. Adzuna usa `GET /v1/api/jobs/{country}/search/1`; su esquema oficial no contiene `ar`, y queda deshabilitado por defecto. Jooble usa `POST https://{dominio-regional}/api/{api_key}` con `{keywords,location,page}`; se valida HTTPS, puerto 443, ruta `/api` y host raíz o subdominio regional de dos letras. El portal de registro de Argentina (`ar.jooble.org/api/about`) fue verificado; la petición autenticada de búsqueda no se probó sin clave.
 
-`/api/status` no hace búsquedas. Expone credenciales como booleano/estado y última búsqueda, nunca el valor secreto.
+`/api/status` no hace búsquedas. Expone credenciales como booleano/estado y última búsqueda, nunca el valor secreto. Distingue `missing_credentials` de `configuration_error`.

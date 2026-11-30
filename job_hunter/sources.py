@@ -113,7 +113,9 @@ def _adzuna_config():
     app_id, key = os.getenv("ADZUNA_APP_ID", "").strip(), os.getenv("ADZUNA_APP_KEY", "").strip()
     if not is_configured(app_id) or not is_configured(key):
         return None, "Faltan ADZUNA_APP_ID y/o ADZUNA_APP_KEY."
-    country = os.getenv("ADZUNA_COUNTRY", "ar").strip().lower()
+    country = os.getenv("ADZUNA_COUNTRY", "").strip().lower()
+    if not country:
+        return None, "ADZUNA_COUNTRY debe configurarse explícitamente; Adzuna no ofrece un mercado de Argentina (ar)."
     if country not in ADZUNA_COUNTRIES:
         return None, f"Adzuna no ofrece el mercado '{country.upper()}'. Configurá uno admitido: {', '.join(sorted(ADZUNA_COUNTRIES))}."
     return (app_id, key, country), None
@@ -123,10 +125,19 @@ def _jooble_config():
     key = os.getenv("JOOBLE_API_KEY", "").strip()
     if not is_configured(key):
         return None, "Falta JOOBLE_API_KEY."
-    endpoint = os.getenv("JOOBLE_ENDPOINT", "https://jooble.org/api").rstrip("/")
-    parsed = urllib.parse.urlsplit(endpoint)
-    if parsed.scheme != "https" or not parsed.hostname or not (parsed.hostname == "jooble.org" or parsed.hostname.endswith(".jooble.org")) or parsed.path.rstrip("/") != "/api":
-        return None, "JOOBLE_ENDPOINT debe ser una URL HTTPS oficial de Jooble terminada en /api."
+    endpoint = os.getenv("JOOBLE_ENDPOINT", "").strip().rstrip("/")
+    if not endpoint:
+        return None, "JOOBLE_ENDPOINT debe configurarse con el dominio regional oficial terminado en /api."
+    try:
+        parsed = urllib.parse.urlsplit(endpoint)
+        hostname = (parsed.hostname or "").lower()
+        regional_host = hostname == "jooble.org" or re.fullmatch(r"[a-z]{2}\.jooble\.org", hostname)
+        if (parsed.scheme != "https" or not regional_host or parsed.username or parsed.password
+                or parsed.port not in (None, 443) or parsed.query or parsed.fragment
+                or parsed.path.rstrip("/") != "/api"):
+            raise ValueError
+    except ValueError:
+        return None, "JOOBLE_ENDPOINT debe ser HTTPS, usar jooble.org o un dominio regional de dos letras, puerto 443 y ruta /api."
     return (key, endpoint), None
 
 
@@ -148,7 +159,7 @@ def search_jooble(query, location, transport=request_json):
     if error:
         raise ConnectorError(error)
     key, endpoint = config
-    data = transport(f"{endpoint}/{urllib.parse.quote(key)}", {"keywords": query, "location": location, "page": "1"})
+    data = transport(f"{endpoint}/{urllib.parse.quote(key, safe='')}", {"keywords": query, "location": location, "page": "1"})
     if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
         raise ConnectorError("Jooble devolvió un formato de resultados no válido.")
     normalized = [_normalize_jooble(item, location) for item in data["jobs"]]

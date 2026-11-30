@@ -22,8 +22,10 @@ La base se crea automáticamente en `data/job_hunter.db`; los datos no se elimin
 
 ## Fuentes
 
-- **Jooble:** completá `JOOBLE_API_KEY` y usá el host regional que corresponda en `JOOBLE_ENDPOINT` (para Argentina: `https://ar.jooble.org/api`). Las claves son específicas de cada mercado.
-- **Adzuna:** requiere `ADZUNA_APP_ID` y `ADZUNA_APP_KEY`. La API oficial no incluye el mercado `ar`; para usarla se debe configurar uno de los mercados admitidos. El dashboard mostrará un mensaje de configuración en vez de consultar un país inválido.
+- **Jooble:** el portal regional argentino de registro está en `https://ar.jooble.org/api/about`; el ejemplo apunta a `https://ar.jooble.org/api`. La documentación indica claves regionales. La existencia del portal fue verificada, pero la búsqueda POST no se comprobó sin una clave. Completá la clave solo cuando Jooble la habilite.
+- **Adzuna:** queda desactivado en `.env.example` porque la API oficial no incluye el mercado `ar`. Cambiar a otro país buscaría ese mercado y no devolvería automáticamente empleos argentinos.
+
+El dashboard muestra por separado credenciales ausentes y errores de configuración. Jooble exige que se configure el endpoint regional; el código no usa un endpoint predeterminado implícito.
 
 La búsqueda manual del dashboard consulta proveedores configurados en paralelo, guarda solo respuestas normalizadas con URL verificable y sigue procesando el otro proveedor si uno falla. Sin claves no inventa resultados: indica que faltan credenciales. LinkedIn no se scrapea ni automatiza.
 
@@ -40,6 +42,8 @@ python -m unittest discover -s tests -v
 ```
 
 La prueba de conectores nunca llama los servicios reales ni necesita credenciales.
+
+GitHub Actions ejecuta tests y sintaxis Python/JavaScript en cada push y pull request.
 
 ## Estado de esta versión
 

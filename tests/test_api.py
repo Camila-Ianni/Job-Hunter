@@ -95,6 +95,9 @@ class ApiTests(unittest.TestCase):
         status, payload = self.call("POST", "/api/search", {})
         self.assertEqual(status, 200)
         self.assertIn("sources", payload["data"])
+        status, payload = self.call("POST", "/api/search", raw_body=b"{")
+        self.assertEqual(status, 400)
+        self.assertEqual(payload["error"]["code"], "invalid_json")
 
     def test_concurrent_http_handler_writes_are_unique(self):
         from concurrent.futures import ThreadPoolExecutor

@@ -23,7 +23,7 @@ class ConnectorTests(unittest.TestCase):
         self.assertEqual(jobs[0]["company"], "Empresa Demo")
 
     def test_jooble_fixture_normalizes(self):
-        with patch.dict(os.environ, {"JOOBLE_API_KEY": "fixture-key"}):
+        with patch.dict(os.environ, {"JOOBLE_API_KEY": "fixture-key", "JOOBLE_ENDPOINT": "https://ar.jooble.org/api"}):
             jobs = search_jooble("qa", "Argentina", transport=lambda *a, **k: self.jooble)
         self.assertEqual(jobs[0]["title"], "QA Tester Junior")
         self.assertEqual(jobs[0]["source"], "Jooble")
@@ -45,10 +45,45 @@ class ConnectorTests(unittest.TestCase):
             with self.assertRaisesRegex(ConnectorError, "no ofrece el mercado 'AR'"):
                 search_adzuna("analyst", "Argentina", transport=lambda *a, **k: self.adzuna)
 
+    def test_adzuna_country_must_be_set_explicitly_when_credentials_exist(self):
+        from job_hunter.sources import _adzuna_config
+        with patch.dict(os.environ, {"ADZUNA_APP_ID": "fixture-id", "ADZUNA_APP_KEY": "fixture-key"}, clear=True):
+            config, error = _adzuna_config()
+        self.assertIsNone(config)
+        self.assertIn("ADZUNA_COUNTRY", error)
+        self.assertIn("Argentina", error)
+
     def test_malformed_response_fails_cleanly(self):
-        with patch.dict(os.environ, {"JOOBLE_API_KEY": "fixture-key"}):
+        with patch.dict(os.environ, {"JOOBLE_API_KEY": "fixture-key", "JOOBLE_ENDPOINT": "https://ar.jooble.org/api"}):
             with self.assertRaises(ConnectorError):
                 search_jooble("qa", "Argentina", transport=lambda *a, **k: {"jobs": "not-an-array"})
+
+    def test_jooble_regional_url_is_structurally_validated(self):
+        from job_hunter.sources import _jooble_config
+        with patch.dict(os.environ, {"JOOBLE_API_KEY": "fixture-key", "JOOBLE_ENDPOINT": "https://ar.jooble.org/api"}):
+            config, error = _jooble_config()
+        self.assertIsNone(error)
+        self.assertEqual(config[1], "https://ar.jooble.org/api")
+        for invalid in ("https://jooble.org.evil/api", "https://ar.jooble.org:444/api", "http://ar.jooble.org/api", "https://user@ar.jooble.org/api", "https://ar.jooble.org/api?x=1"):
+            with self.subTest(endpoint=invalid), patch.dict(os.environ, {"JOOBLE_API_KEY": "fixture-key", "JOOBLE_ENDPOINT": invalid}):
+                self.assertIsNotNone(_jooble_config()[1])
+
+    def test_jooble_key_without_endpoint_is_not_reported_ready(self):
+        from job_hunter.sources import _jooble_config
+        with patch.dict(os.environ, {"JOOBLE_API_KEY": "fixture-key"}, clear=True):
+            config, error = _jooble_config()
+        self.assertIsNone(config)
+        self.assertIn("JOOBLE_ENDPOINT", error)
+
+    def test_missing_jooble_credentials_does_not_call_transport(self):
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaisesRegex(ConnectorError, "Falta JOOBLE_API_KEY"):
+                search_jooble("qa", "Argentina", transport=lambda *a, **k: self.fail("transport called without a key"))
+
+    def test_timeout_is_translated_without_fatal_exception(self):
+        with patch("urllib.request.urlopen", side_effect=TimeoutError("private timeout detail")):
+            with self.assertRaisesRegex(ConnectorError, "Tiempo de espera agotado"):
+                request_json("https://example.test/api", timeout=0.01)
 
     def test_common_http_statuses_are_translated_without_url_or_secret(self):
         import urllib.error
