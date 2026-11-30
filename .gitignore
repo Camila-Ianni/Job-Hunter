@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+*.sqlite
+*.sqlite3
+data/*.db
+data/*.db-*
+job_hunter_agent.zip
