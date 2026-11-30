@@ -5,7 +5,7 @@ Fecha: 2026-11-30. Alcance: árbol local, proceso activo, contrato HTTP, persist
 ## Aplicación encontrada
 
 - El directorio de trabajo es `/Users/cami/Desktop/Job Hunter Agent`. No contiene `.git`; por eso no había rama ni diff local que consultar.
-- La rama GitHub `main` estaba en `848540964b0c84c0f9499d9ab6748a482df32f1c` al comenzar la auditoría. El árbol remoto y los archivos raíz presentes correspondían a la variante Python estándar de `main.py`; el directorio local no era un checkout Git, de modo que la comparación de historial local no era posible.
+- La rama GitHub `main` estaba en `848540964d0b84c0f9499d9ab6748a482df32f1c` al comenzar la auditoría. El árbol remoto y los archivos raíz presentes correspondían a la variante Python estándar de `main.py`; el directorio local no era un checkout Git, de modo que la comparación de historial local no era posible. Se publicó la reparación en la rama `repair/stabilize-jobhunter` y en el [PR #1](https://github.com/Camila-Ianni/Job-Hunter/pull/1), sin modificar `main`.
 - `ps` y `lsof` identificaron el PID 78967 ejecutando `python main.py` con cwd en este directorio. Esa aplicación usa el HTML inline de `main.py`, servidor `ThreadingHTTPServer` en `127.0.0.1:8765`; no sirve un frontend separado ni usa proxy de desarrollo.
 - El `job_hunter_agent.zip` publicado contiene una copia anterior Flask, rutas HTML (`/refresh`, `/status/...`) y puerto 5000. No es la entrada en ejecución. El puerto 5000 respondía como servicio AirTunes de macOS, no como Job Hunter.
 - El `HEAD /` dirigido al proceso activo respondió HTTP 501 porque el handler anterior no implementaba `HEAD`. El código anterior tampoco tenía `GET /api/status`. Ambos problemas quedan cubiertos por el handler nuevo.

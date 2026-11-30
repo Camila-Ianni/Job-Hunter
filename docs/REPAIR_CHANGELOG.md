@@ -11,6 +11,8 @@
 - Se añadieron fixtures y 27 pruebas offline; no se usaron ofertas ficticias en la base ni en el dashboard.
 - `.gitignore` excluye bytecode, entorno, secretos, SQLite y ZIP legado. El SQLite local se preserva.
 
-## Pendiente de publicación/ejecución
+## Publicación y ejecución pendiente
 
-El directorio compartido no tiene metadata `.git` escribible y el sandbox denegó `git init` ahí; `git fetch` en `/private/tmp` tampoco resolvió `github.com`. No se creó commit, rama ni Pull Request. La base remota contiene bytecode/SQLite/ZIP que deben retirarse del árbol de la rama de reparación conservando la DB de trabajo. El servidor viejo PID 78967 aún debe reiniciarse fuera del sandbox.
+- La carpeta local no tiene `.git` escribible y Git directo no pudo resolver GitHub; se creó la rama por API, con commit `2cf38ec884a964937a64e25477f1aadb3708aaff`, y el [PR #1](https://github.com/Camila-Ianni/Job-Hunter/pull/1). `main` no se cambió.
+- El árbol de la rama deja de rastrear DB local, bytecode y ZIP legado. `data/job_hunter.db` y `job_hunter_agent.zip` permanecen en el directorio local; no se borraron.
+- El servidor viejo PID 78967 aún debe reiniciarse fuera del sandbox para cargar la versión reparada.
