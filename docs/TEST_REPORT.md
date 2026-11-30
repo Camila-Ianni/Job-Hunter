@@ -9,7 +9,7 @@ Fecha: 2026-11-30. Segunda revisión final. No se usaron credenciales y no se hi
 - JavaScript inline extraído de `main.py`, `node --check`: OK. Playwright/browser automation no está disponible; no se afirma inspección visual.
 - `.gitignore` probado con `git check-ignore -v` en un repo descartable para SQLite, WAL/SHM, ZIP, bytecode, `.venv`, `.env`, logs y temporales. El workspace real no contiene `.git`; la rama remota se verificó mediante GitHub API.
 - Antes de insertar datos de auditoría, la base local existía, conservaba `jobs`/`app_meta` y contenía cero filas. No se borraron filas preexistentes.
-- La instancia activa en `127.0.0.1:8765` respondió HTTP 200 para `GET /`, `/api/status`, `/api/stats`, `/api/jobs` y `POST /api/search`. La búsqueda devolvió `{found:0, added:0}` y estados `missing_credentials` para ambos proveedores. No hubo `ERR_EMPTY_RESPONSE` en esas peticiones.
+- En una ventana anterior de esta revisión, la instancia activa en `127.0.0.1:8765` respondió HTTP 200 para `GET /`, `/api/status`, `/api/stats`, `/api/jobs` y `POST /api/search`. La búsqueda devolvió `{found:0, added:0}` y estados `missing_credentials` para ambos proveedores. No hubo `ERR_EMPTY_RESPONSE` en esas peticiones. Una repetición posterior de las mismas llamadas terminó con curl exit 7 (conexión rechazada) para todas; por ello el servidor TCP está documentado como intermitente y no se declara estable de forma sostenida.
 - La prueba de persistencia HTTP creó una fila etiquetada `__AUDIT_PERSISTENCE_CHECK__`, la listó, actualizó a `review` y otro proceso SQLite leyó ese estado desde la DB local. Se quitó únicamente esa fila de auditoría; la DB volvió a cero ofertas.
 
 ## Límites y resultados no verificados
@@ -22,4 +22,4 @@ Fecha: 2026-11-30. Segunda revisión final. No se usaron credenciales y no se hi
 
 ## Automatización del PR
 
-Se añadió `.github/workflows/tests.yml`; GitHub ejecutará tests y sintaxis al actualizar el PR. Revisar sus checks en el PR #1 antes del merge.
+Se añadió `.github/workflows/tests.yml`. El check `unit-and-syntax` se ejecutó en GitHub para el commit final publicado y terminó `completed/success` (dos ejecuciones reportadas por la API).
