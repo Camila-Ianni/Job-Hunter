@@ -4,7 +4,7 @@ Fecha: 2026-11-30. La verificación se ejecutó desde el entorno de trabajo admi
 
 ## Ambiente
 
-- Sistema operativo: macOS (inferido por las rutas `/opt/homebrew`, `lsof` y `/Users`; `sw_vers` no fue ejecutable en este sandbox).
+- Sistema operativo: no consultable de forma concluyente desde este proceso restringido; las rutas y `lsof` tienen formato macOS (`/opt/homebrew`, `/Users`).
 - Python: 3.14.5 (`python3 --version`).
 - Directorio del proyecto: `/Users/cami/Desktop/Job Hunter Agent`.
 - Git: el directorio no contiene `.git`; no se pudo obtener un hash local de commit ni actualizarlo con `git pull`.
